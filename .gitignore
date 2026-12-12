@@ -18,6 +18,15 @@
 !sql/*.sql
 !sql/bigquery/*.sql
 !tests/*.py
+!.github/workflows/*.yml
+!.claude/agents/*.md
+
+# Eval set: 40 reviews written for testing (no real customers or companies) and the scores
+!evals/*.py
+!evals/*.csv
+!evals/results/*.csv
+!evals/results/*.json
+!evals/results/*.md
 
 # Results (findings, charts, aggregated plan; no raw reviews)
 !reports/*.md

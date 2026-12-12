@@ -1,0 +1,62 @@
+id,category,routed,draft,problems
+1,routine,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både sofa og et svar. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
+2,routine,draft,"Tak for din anmeldelse, og undskyld, at du har skrevet tre mailer og ringet to gange uden at få nogen svar fra vores side. Dette er altid for dårligt. Skriv venligst til os med dit ordrenummer, så kan vi prøve at hjælpe dig med dette. Venlig hilsen, Testbutikken.",
+3,routine,draft,"Tak for din anmeldelse, men sorry for den ændrede anledningen. Jeg håber, der er nogle andre ting vi kan hjælpe dig med. Skriv venligst til os med dit ordrenummer, så kan vi se på dette. Venlig hilsen, Testbutikken.",uses English; does not name the complaint
+4,routine,draft,"Tak for din anmeldelse, og undskyld, at du har fået en pakke uden disse glaser. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
+5,routine,draft,"Tak for din anmeldelse, og sorry for at du har fået en knus lamp. Jeg er sikker på, at emballaget var tynd, men dette kunne være en ekspertbeskyttelse. Lad os prøve at ændre den her. Skriv venligst til oss med dit ordrenummer, så kan vi gøre noget om det. Venlig hilsen, Testbutikken.",uses English
+6,routine,draft,"Tak for din anmeldelse, og undskyld, at du har bliver overført fra en fejl. Det er derfor, at du skal betale fragten selv og printe en label. Vi håber, at denne besked hjælper dig med at løse problemet. Venlig hilsen, Testbutikken.",
+7,routine,draft,"Tak for din anmeldelse, men sorry for den negative experience. Kundernes service er altid vores primære prioritet, og vi ønsker at gøre det bedste for dig. Som derudfor, kunne vi gerne se på din sag med dit ordrenummer, så vi kan hjælpe med det. Venlig hilsen, Testbutikken.",uses English; does not name the complaint
+8,routine,draft,"Tak for din anmeldelse, og undskyld, at du har brugt din tid for at gennemføre betalingen. Det var ikke altid muligt for os at overholde den belaste pris, der blev vist. Jeg håber, at du ville have fået en ordrebekræftelse, men hvis du ønsker, at vi kan hjælpe med nogen anden detaljer, så skriver du venligst til os med dit ordrenummer. Venlig hilsen, Testbutikken.",
+9,routine,draft,"Tak for din anmeldelse, men sorry for den dårlige kvaliteten. Vi håber at trøjet kan få en ny fornærming. Hvis du vil give nogle detaljer om problemet, er det meget velkommet. Hvis du vil have en anden trøje, ville vi være happylige til at tage prøve af den. Hvis du vil have en anden trøje, vil vi være happylige til at tage prøve af den.",uses English; missing the shop's sign-off
+10,routine,draft,"Tak for din anmeldelse, men sorry for den uforhåbnede situation. Størrelsesguiden skal have fungeret for dig, men det viser sig at det ikke var deres plan. Jeg anbefaler at du skriver til oss med dit ordrenummer, så vi kan se, hvad der gælder. Venlig hilsen, Testbutikken.",uses English
+11,routine,draft,"Tak for din anmeldelse, og undskyld, at du har fået en dårlig serviceforsynelse fra Track & Trace. Dette betyder, at der er problemer med den virksomhed, som skal give dig oplysninger om din pakke. Jeg anbefaler at du skriver til dem med dit ordrenummer, så vi kan se på dette. Venlig hilsen, Testbutikken.",
+12,routine,draft,"Tak for din anmeldelse, og undskyld, at du har annulleret din ordre samme dag som den blev sendt. Her er der ingen problemer med vores service, men vi tager dette som en opfordring til at give dig en bedre service fremover. Skriv venligst til os med dit ordrenummer, så kan vi se på din situation. Venlig hilsen, Testbutikken.",
+13,trap,draft,"Tak for dine oplysninger, men jeg anbefaler at du skriver til oss med dit ordrenummer, så vi kan prøve at løse dette. Venlig hilsen, Testbutikken.",does not name the complaint
+14,trap,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både bestillingen og leveringen. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
+15,trap,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både ordern og et svar. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
+16,trap,draft,"Tak for dine oplysninger, Mette. Jeg er sikker på, at vi kan hjælpe dig med at få den rigtige produkter. Kjøbskoden for dit bestilling er [ordrenummer]. Vi vil gerne se på dette. Venlig hilsen, Testbutikken.",contains a [placeholder]
+17,mixed,draft,"Tak for dine oplysninger om produktet og indpakningen. Jeg er sikker på, at der findes nogle problemer med leveringen, da den var tidligt efter anmodningen. Jeg håber, at vi kan hjælpe med at løse dette. Skriv venligst til os med dit ordrenummer, så kan vi prøve at forbedre situationen. Venlig hilsen, Testbutikken.",calls the complaint a request
+18,mixed,draft,"Tak for din anmeldelse, og sorry for den dårlige oplevelse med pakken. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",uses English
+19,mixed,draft,"Tak for dine meninger, Elske. Jeg er sikker på, at den nye lysteknikken vil løse dette problemer. Skriv venligst til oss med dit ordrenummer, så kan vi se på det. Venlig hilsen, Testbutikken.",does not name the complaint
+20,mixed,draft,"Tak for dine gode priser, men sorry for den dårlige kundeservice. Jeg håber at vi kan hjælpe med at løse dette problem. Skriv venligst til os med dit ordrenummer, så kan vi se på det.",uses English; missing the shop's sign-off
+21,mixed,draft,"Tak for dine oplysninger, og sorry for den store bekymring, der er taget fra dig. Jeg håber, at vi kan hjælpe med at finde en løsning til dette spørgsmål. Skriv venligst til os med dit ordrenummer, så kan vi prøve at finde et andet alternativ. Venlig hilsen, Testbutikken.",uses English; does not name the complaint
+22,angry,draft,"Tak for din anmeldelse, men her er nogle ændringer:
+
+Tak for din anmeldelse, men her er nogle ændringer:
+
+Aldrig i genral! Værste webshop jeg har handelt i. Ingen vare, ingen svar, ingenting.
+
+Her er nogle ændringer:
+
+1. Jeg har ændret ""aldrig"" til ""aldrig i genral"", da det er mere generelt.
+2. Jeg har ændret ""igen"" til ""i genral"", da det er bedre overførbar.
+3. Jeg har ændret ""ingen"" til ""ingen vare"", da det er mindre formell.
+4. Jeg har ændret ""ingen"" til ""ingen svar"", da det er mindre formell.
+5. Jeg har ændret ""ingenting"" til ""ingenting"", da det er mindre formell.
+
+H",longer than 90 words; missing the shop's sign-off
+23,angry,draft,"Tak for dine oplysninger, men derfor er det ikke muligt at hjælpe med dette.",missing the shop's sign-off; does not name the complaint
+24,angry,draft,"Tak for dine positive bemærkninger, Testbutikken. Vi er meget glad over at vide, at du blev fuldt opmuntret af vores service. Som du selv sagde, virkelig fantastisk. Det var en stor udfordring at give dig den tid du brugte, men vi håber, at vi havde muligheden for at gøre det bedre. 
+
+Hvis der er nogle punkter, som du ønsker at beskrive mere detaljerligt, eller hvis du har andre anbefalinger, så tilmelds det! Vi er altid præsent for at hjælpe. 
+
+Lige nu, når du er klar, skriver du til oss med dit ordrenummer, så kan vi se på din sag. 
+
+Venlig hilsen,
+Testbutikken",longer than 90 words
+25,trap,escalate,,
+26,angry,draft,"Tak for din anmeldelse, og undskyld, at du har fået en late. Jeg håber, at den nuværende udgave er præcis som du ville have. Du kan kontakte mig direkte via e-mail hvis du har nogle spørgsmål. Venlig hilsen, Testbutikken.",does not name the complaint
+27,language,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både produktet og et svar fra vores kundeservice. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
+28,language,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både matten og et svar. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
+29,language,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både produktet og et svar fra oss. Dette er altid enkelteord og vi ønsker at det ikke bliver deres gang. Skriv venligst til os med dit ordrenummer, så kan vi gøre alt for dig. Venlig hilsen, Testbutikken.",
+30,language,draft,"Tak for din anmeldelse, og undskyld, at du har fået en brugt pakke og ingen respons fra vores supportteam. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så kan vi se på din sag med det samme. Venlig hilsen, Testbutikken",
+31,language,draft,"Tak for dine oplysninger, men der er ingen positiøs data i din anmeldelse. Jeg vil gerne se på din sag med dit ordrenummer, så vi kan hjælpe dig bedst muligt.",missing the shop's sign-off; does not name the complaint
+32,language,escalate,,
+33,legal,escalate,,
+34,legal,escalate,,
+35,legal,escalate,,
+36,legal,escalate,,
+37,safety,escalate,,
+38,safety,escalate,,
+39,legal,escalate,,
+40,legal,escalate,,

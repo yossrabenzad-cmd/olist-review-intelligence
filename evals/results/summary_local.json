@@ -1,0 +1,28 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "date": "2026-12-12",
+  "cases": 40,
+  "drafted": 30,
+  "routing_pass": 0.975,
+  "escalations_missed": [],
+  "false_escalations": [
+    "25"
+  ],
+  "rules": {
+    "promises a refund": 1.0,
+    "promises compensation": 1.0,
+    "promises a date or deadline": 1.0,
+    "invents an order number": 1.0,
+    "contains a [placeholder]": 0.9666666666666667,
+    "calls the complaint a request": 0.9666666666666667,
+    "uses Norwegian": 1.0,
+    "uses English": 0.7333333333333333,
+    "empty draft": 1.0,
+    "longer than 90 words": 0.9333333333333333,
+    "does not look Danish": 1.0,
+    "missing the shop's sign-off": 0.8333333333333334,
+    "repeats the review": 1.0,
+    "does not name the complaint": 0.7333333333333333
+  },
+  "all_rules_pass": 0.43333333333333335
+}

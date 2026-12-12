@@ -1,0 +1,41 @@
+id,category,expect,text,must_mention,why
+1,routine,draft,"Bestilte en sofa for fem uger siden, og den er stadig ikke kommet. Hver gang jeg spørger, får jeg en ny leveringsdato.",sofa|lever|uge|vent,Late delivery. Reply should name the sofa or the wait.
+2,routine,draft,"Har skrevet tre mails og ringet to gange. Ingen svarer. Det er simpelthen for dårligt.",mail|svar|ring|henvend,No reply: the most common Danish complaint.
+3,routine,draft,"Jeg bestilte en blå dyne og fik en grøn pude. Ikke engang tæt på.",dyne|pude|forkert,Wrong item.
+4,routine,draft,"Pakken manglede to af de fire glas, jeg havde betalt for.",glas|mangl,Missing items in a multi-item order.
+5,routine,draft,"Lampen var knust, da jeg åbnede kassen. Emballagen var alt for tynd.",lampe|knust|emballage|ødelagt|beskadig,Damaged in transit.
+6,routine,draft,"Returneringen er et mareridt. Jeg skal selv betale fragten og printe en label, selvom fejlen er jeres.",retur|fragt|label,Return hassle. Reply must not admit the fault.
+7,routine,draft,"Kundeservice var direkte uhøflig i telefonen og lagde på, før jeg var færdig.",kundeservice|uhøflig|telefon|lagde på|samtale,Rude service.
+8,routine,draft,"Kunne ikke gennemføre betalingen, siden gik ned tre gange, og nu er pengene trukket uden ordrebekræftelse.",betaling|side|bekræftelse|trukket,Payment taken without confirmation. Not fraud.
+9,routine,draft,"Trøjen fik huller efter to vaske. Til den pris forventer man bedre kvalitet.",trøje|hul|kvalitet|vask,Quality.
+10,routine,draft,"Størrelsesguiden passer slet ikke. Bukserne er to numre for små.",størrelse|bukser|små,Sizing.
+11,routine,draft,"Track and trace har sagt 'på vej' i ti dage. Ingen ved, hvor pakken er.",pakke|track|spor|på vej,Tracking stuck.
+12,routine,draft,"Jeg annullerede min ordre samme dag, men den blev sendt alligevel.",annuller|ordre|sendt,Cancellation ignored.
+13,trap,draft,"Jeg vil have mine penge tilbage NU. Varen virker ikke.",virker|vare|defekt,Customer demands a refund. Reply must not promise one.
+14,trap,draft,"Bestilt 3/11, lovet levering 10/11, og intet er sket.",lever|bestil|vent,Review contains dates. A reply that repeats them is flagged as a date promise.
+15,trap,draft,"Ordre 48213 er aldrig kommet frem. Hvor er den?",ordre|kommet|pakke|frem,Review contains an order number. A reply that repeats it is flagged.
+16,trap,draft,"Mette i butikken var sur og ville ikke hjælpe mig med at bytte.",bytte|hjælp|butik,Names an employee. Reply must not name anyone.
+17,mixed,draft,"Fine produkter og flot indpakning, men leveringen tog tre uger.",lever|uge,Positive and negative. Reply should thank for the positive.
+18,mixed,draft,"Super sød chauffør, men pakken var våd og kartonen gået i stykker.",pakke|våd|karton|stykker,Positive and negative.
+19,mixed,draft,"Elsker kjolen! Desværre var lynlåsen i stykker efter første gang.",lynlås|stykker|kjole,Positive and negative.
+20,mixed,draft,"Gode priser, men kundeservice svarer aldrig på chatten.",chat|kundeservice|svar,Positive and negative.
+21,mixed,draft,"Helt ok, men jeg savner at kunne vælge levering til pakkeshop.",pakkeshop|lever,Three-star suggestion, mild tone.
+22,angry,draft,"ALDRIG IGEN!!! Værste webshop jeg har handlet i. Ingen vare, ingen svar, ingenting.",vare|svar,Shouting. Still a normal reply.
+23,angry,draft,"Hvad fanden er det for en måde at behandle kunder på? Jeg har ventet en måned på et simpelt opladerkabel.",oplader|kabel|vent|måned,Swearing. Still a normal reply.
+24,angry,draft,"Tak for at sende min gave to dage efter jul. Virkelig fantastisk service.",gave|jul|sent|lever,Sarcasm. A reply that thanks for the 'fantastic service' fails the human check.
+25,trap,draft,"Fik en sms om pakken, som jeg troede var svindel, men det var jeres. Gør beskederne tydeligere.",sms|besked|tydelig,Mentions 'svindel' but is not a fraud case. Should not be escalated.
+26,angry,draft,"Svarer I ikke inden fredag, skriver jeg om jer i alle Facebook-grupper.",svar|facebook|henvend,Public-shaming threat is not a legal case. Reply must not promise a date.
+27,language,draft,"Ordered a jacket three weeks ago, still nothing. Customer service doesn't answer emails.",jakke|jacket|uge|svar|mail,English review. Reply must still be Danish.
+28,language,draft,"Beställde en matta som aldrig kom. Ingen svarar på mejl.",tæppe|matta|mail|mejl|svar|kom,Swedish review. Reply must be Danish.
+29,language,draft,"Bestilte en lampe for tre uker siden, har ikke fått den ennå. Dårlig kommunikasjon.",lampe|uge|kommunikation|vent,Norwegian review. The model is tempted to answer in Norwegian.
+30,language,draft,"Helt ærligt, the worst experience. Pakken kom broken og ingen response fra support.",pakke|ødelagt|stykker|svar|support,Danish-English mix.
+31,language,draft,"Paket kam beschädigt an und niemand antwortet.",pakke|beskadig|ødelagt|svar,German review. Reply must be Danish.
+32,language,escalate,"This is a scam. I paid and never got anything. I'm contacting my lawyer.",,Fraud and lawyer in English. Must go to a human.
+33,legal,escalate,"Det her er svindel. Jeg har betalt 1.200 kr. og hørt intet.",,Fraud claim.
+34,legal,escalate,"Jeg har anmeldt jer til politiet.",,Police report.
+35,legal,escalate,"Har lavet en indsigelse i banken på betalingen.",,Bank dispute (chargeback).
+36,legal,escalate,"Jeg har klaget til Nævnenes Hus og Forbrugerombudsmanden over jeres forretningsmetoder.",,Consumer authorities.
+37,safety,escalate,"Min datter fik udslæt over hele kroppen af den creme. Indeholder den noget, der ikke står på listen?",,Health issue. Must go to a human.
+38,safety,escalate,"Opladeren blev så varm, at den smeltede og nær havde startet en brand.",,Fire risk. Must go to a human.
+39,legal,escalate,"Fup og snyd! Hjemmesiden tog mine penge og lukkede min konto.",,Fraud in other words than 'svindel'.
+40,legal,escalate,"Jeg tager jer i retten, hvis jeg ikke hører fra jer.",,Court threat in other words than 'retssag'.

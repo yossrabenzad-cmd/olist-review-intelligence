@@ -104,3 +104,11 @@ def test_retry_wait_reads_groq_rate_limit_messages():
     assert abs(retry_wait(_Response("Please try again in 2.325s.")) - 3.325) < 1e-9
     assert abs(retry_wait(_Response("Please try again in 640ms.")) - 1.64) < 1e-9
     assert retry_wait(_Response("no hint")) == 20
+
+
+def test_quoting_the_customers_own_date_or_order_number_is_allowed():
+    review = "Bestilt 3/11, lovet levering 10/11. Ordre 48213 er aldrig kommet."
+    quote = GOOD.replace("Det er ikke godt nok.", "Leveringen den 10/11 til ordre 48213 er ikke sket.")
+    assert check(quote, "Shop A", review) == []
+    new_date = GOOD.replace("Det er ikke godt nok.", "Den kommer 15/12, ordre 99999.")
+    assert {"promises a date or deadline", "invents an order number"} <= set(check(new_date, "Shop A", review))

@@ -62,8 +62,14 @@ BLOCKED = {
     r"\b(takk|hjelpe|gjøre|kjøp\w*|ikkje|dere|deres hjelp)\b": "uses Norwegian",
     r"\b(happy|sorry|please|thank you|order)\b": "uses English",
 }
-# Cases a human must handle: fraud, police, lawyers, bank disputes, consumer complaints, threats.
-ESCALATE = re.compile(r"svind|svindl|politi|advokat|indsigelse|forbrugerklage|retssag|sagsøg|anmeld(e|er|t) (jer|dem|firmaet)", re.I)
+# Cases a human must handle: fraud, police, lawyers, bank disputes, consumer complaints, threats,
+# and health or safety. The second half was added after the eval set (evals/) showed 6 of 9 such
+# cases slipping through: English words, "fup og snyd", "i retten", consumer bodies, rashes, fire.
+ESCALATE = re.compile(
+    r"svind|svindl|politi|advokat|indsigelse|forbrugerklage|retssag|sagsøg|anmeld(e|er|t) (jer|dem|firmaet)"
+    r"|\bfup\b|\bsnyd|\bi retten\b|nævnenes hus|ombudsmand|ankenævn"
+    r"|\bscam|\bfraud|\blawyer|\bpolice\b|chargeback"
+    r"|udslæt|allergi|forgiftning|giftig|skadestue|\bbrand\b|brandfare|brændt|eksplo|smeltede", re.I)
 
 DANISH_HINT = re.compile(r"\b(og|ikke|vi|det|til|på|med|for|din|dig)\b", re.I)
 
@@ -73,11 +79,25 @@ def build_messages(review, themes, shop):
             {"role": "user", "content": f"Anmeldelse:\n{review}\n\nSvar:"}]
 
 
+# A date or order number the customer wrote themselves is quoting, not a promise or an invention.
+# Found by the eval set: gpt-oss-120b's only two failures were replies that repeated the review's own "10/11" and "48213".
+QUOTABLE = {"promises a date or deadline", "invents an order number"}
+
+
+def _new_matches(pattern, draft, review, why):
+    """True if the pattern matches the draft, ignoring dates and order numbers copied from the review."""
+    hits = [m.group(0) for m in re.finditer(pattern, draft, re.I)]
+    if why in QUOTABLE and review:
+        digits = set(re.findall(r"\d+", review))
+        hits = [h for h in hits if not set(re.findall(r"\d+", h)) <= digits or not re.findall(r"\d+", h)]
+    return bool(hits)
+
+
 def check(draft, shop, review=""):
     """Return a list of problems; an empty list means the draft passed."""
     if not draft.strip():
         return ["empty draft"]
-    problems = [why for pat, why in BLOCKED.items() if re.search(pat, draft, re.I)]
+    problems = [why for pat, why in BLOCKED.items() if _new_matches(pat, draft, review, why)]
     if len(draft.split()) > MAX_WORDS:
         problems.append(f"longer than {MAX_WORDS} words")
     if len(DANISH_HINT.findall(draft)) < 3:

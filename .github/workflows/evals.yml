@@ -1,0 +1,53 @@
+# Eval set for the reply agent (evals/). Two jobs:
+#  routing: on every push that touches the agent or the eval set. Checks that every legal, fraud and
+#           safety review goes to a human (fails the build if one slips), and re-scores saved drafts
+#           with the current guardrails. No model, no secrets.
+#  groq:    by hand (Actions tab > evals > Run workflow). Drafts all 40 reviews with gpt-oss-120b on Groq
+#           and scores them. Needs the repository secret GROQ_API_KEY. The local Qwen model is run on the laptop.
+name: evals
+
+on:
+  push:
+    branches: [main]
+    paths: ["evals/**", "src/drafts.py", ".github/workflows/evals.yml"]
+  pull_request:
+    paths: ["evals/**", "src/drafts.py"]
+  workflow_dispatch:
+
+jobs:
+  routing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pandas
+      - name: Legal, fraud and safety cases go to a human
+        run: python evals/run_eval.py --strict
+      - name: Re-score saved drafts with the current guardrails
+        run: |
+          for m in groq local; do
+            if [ -f evals/results/drafts_$m.csv ]; then python evals/run_eval.py --replay $m; fi
+          done
+          python evals/run_eval.py report >> "$GITHUB_STEP_SUMMARY"
+
+  groq:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pandas requests
+      - name: Draft and score all 40 reviews
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python evals/run_eval.py --model groq
+          python evals/run_eval.py report >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-groq
+          path: evals/results/

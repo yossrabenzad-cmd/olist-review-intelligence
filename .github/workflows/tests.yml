@@ -1,0 +1,21 @@
+# Runs the pytest tests on GitHub's servers every time code is pushed or a pull request is opened.
+# The tests only need pandas, numpy, scikit-learn and pytest (no models, no raw data), so CI stays fast.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: pip install pandas numpy scikit-learn pytest
+      - name: Run tests
+        run: python -m pytest -q

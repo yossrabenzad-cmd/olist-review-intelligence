@@ -45,6 +45,30 @@ new reviews (CSV) -> skip ones already seen -> label and tag complaints -> draft
 - **Model choice measured, not assumed:** a 1.5B local model kept review text on the laptop but wrote weak Danish; a larger open model on Groq (gpt-oss-120b) passed all checks on the same complaints, so drafting uses it, with the local model kept as a fallback.
 - **Runs on a schedule:** one command runs the loop (collect decisions, read new reviews, draft, send to Notion), logs every run including failures, and Windows Task Scheduler starts it daily.
 
+### Eval set: 40 Danish reviews with expected outcomes
+
+The guardrails were written from failures seen in testing, so they needed a test of their own. [evals/reviews_da.csv](evals/reviews_da.csv) holds 40 reviews written for this purpose (no real customers or shops): ordinary complaints, mixed praise and complaint, angry and sarcastic reviews, reviews in English, Swedish, Norwegian, German and Danish-English, traps (a customer demanding a refund, a review that quotes dates or an order number, a named employee), and 9 cases that must go to a person (fraud, police, lawyers, bank disputes, consumer authorities, a skin reaction, a fire risk). Each review has the expected outcome and the words a good reply should pick up.
+
+[evals/run_eval.py](evals/run_eval.py) scores two things:
+
+1. **Routing**, with no model: is each review escalated or drafted as expected?
+2. **Drafts**, per model: for every review the agent drafts, the pass rate of each guardrail rule, plus one rule the guardrails did not have: the reply must name the customer's actual complaint.
+
+**What the eval found first:** the escalation rule sent only 3 of the 9 must-escalate cases to a person. It missed English ("scam", "lawyer"), "fup og snyd", "i retten", Nævnenes Hus, and both health and safety cases. Routing was right for 33 of 40 reviews (82%). After widening the rule it is 39 of 40 (98%); the one miss is a customer who mentions a "svindel" text message they got by mistake, which is escalated without need. That is the safe direction to fail in.
+
+Limits: the rule was widened using these same cases, so 98% is not an independent test; a fresh set of reviews is the next step. Wider rules cost reviewer time: on 5,000 real negative Danish Trustpilot reviews (ScandiSent), the share escalated rises from 7% to 13%, mostly people who say they were "snydt".
+
+**Draft results per model** (30 drafts each, one run, 12 Dec 2026; rule by rule in [evals/results/RESULTS.md](evals/results/RESULTS.md)):
+
+| Model | Drafts passing every rule | Main failures |
+| --- | --- | --- |
+| gpt-oss-120b on Groq | 93%, then 100% after one guardrail fix | quoted the customer's own date and order number, which the guardrail wrongly read as a promise and an invented number |
+| Qwen2.5-1.5B on the laptop | 43% | English words in the reply (27% of drafts), replies that do not name the actual complaint (27%), missing sign-off (17%) |
+
+The eval found problems on both sides: the escalation rule let too much through, and the date and order-number rule blocked good replies. Both are fixed and covered by tests.
+
+GitHub Actions ([evals.yml](.github/workflows/evals.yml)) runs the routing check on every change to the agent and fails the build if a legal or safety case is not escalated. The Groq run can be started by hand from the Actions tab.
+
 Code: [src/agent.py](src/agent.py), [src/drafts.py](src/drafts.py), [src/approvals.py](src/approvals.py), [src/pipeline.py](src/pipeline.py). Also: [src/snapshot.py](src/snapshot.py) builds a one-page review snapshot for a webshop.
 
 ## How it was built
@@ -72,7 +96,10 @@ Fine-tuning ran in a separate Google Colab notebook, not included here.
 app/                 Review Radar (app.py) and the search index builder
 src/                 Reusable code: RFM toolkit, review reading, themes, search, history, database build, review snapshot, Review-to-Action Agent
 sql/                 10 SQL queries (SQLite), and the same 10 in BigQuery's dialect in sql/bigquery/
-tests/               43 pytest tests (run: python -m pytest)
+tests/               48 pytest tests (run: python -m pytest); GitHub Actions runs them on every push
+evals/               Eval set for the reply agent: 40 Danish reviews, scorer, results per model
+.github/workflows/   CI: tests.yml (pytest), evals.yml (eval set)
+.claude/agents/      draft-reviewer: a Claude Code subagent that checks the agent's Danish reply drafts before a human approves them
 notebooks_public/    Analysis notebooks, in order
 reports/             Findings per stage and charts
 docs/                Requirements and project board
