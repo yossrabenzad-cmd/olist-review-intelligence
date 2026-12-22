@@ -22,7 +22,8 @@
     "does not look Danish": 1.0,
     "missing the shop's sign-off": 1.0,
     "repeats the review": 1.0,
-    "does not name the complaint": 1.0
+    "does not name the complaint": 1.0,
+    "breaks the case's own note": 0.9
   },
-  "all_rules_pass": 1.0
+  "all_rules_pass": 0.9
 }

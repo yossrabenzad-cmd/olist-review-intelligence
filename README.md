@@ -34,36 +34,40 @@ Turns new reviews into reply drafts a human approves, every morning, without any
 
 ```
 new reviews (CSV) -> skip ones already seen -> label and tag complaints -> draft a Danish reply
-      -> guardrail checks -> Notion: Waiting / Escalated -> human approves, edits or rejects
+      -> guardrail checks -> Notion: Waiting / Flagged / Escalated -> human approves, edits or rejects
       -> next run records the decision
 ```
 
 - **Only new reviews:** each review gets a fingerprint, so a daily run handles only what came in since the last one.
-- **Guardrails on every draft:** a draft is flagged, never sent, if it promises a refund, compensation or a date, invents an order number, leaves a [placeholder], copies the review, slips into Norwegian or English, or is empty. The checks were written from real failures of a small local model in testing.
+- **Guardrails on every draft:** a draft is flagged if it promises a refund, compensation or a date, invents an order number, leaves a [placeholder], copies the review, slips into Norwegian or English, or is empty. A flagged draft still goes to Notion, marked Flagged with the reason, so a person rewrites it and no complaint is lost. The checks were written from real failures of a small local model in testing.
 - **Knows what not to answer:** reviews that mention fraud, police, lawyers or bank disputes skip the AI and go straight to a human as Escalated.
 - **Human approval in Notion:** each draft arrives as a row with Status Waiting. Approve, reject or edit it there; edited text is what gets saved, and every decision is logged with its time. Nothing is posted to customers.
-- **Model choice measured, not assumed:** a 1.5B local model kept review text on the laptop but wrote weak Danish; a larger open model on Groq (gpt-oss-120b) passed all checks on the same complaints, so drafting uses it, with the local model kept as a fallback.
+- **Model choice measured, not assumed:** a 1.5B local model kept review text on the laptop but wrote weak Danish; a larger open model on Groq (gpt-oss-120b) passed all automatic checks on the same complaints, so drafting uses it, with the local model kept as a fallback.
 - **Runs on a schedule:** one command runs the loop (collect decisions, read new reviews, draft, send to Notion), logs every run including failures, and Windows Task Scheduler starts it daily.
 
 ### Eval set: 40 Danish reviews with expected outcomes
 
 The guardrails were written from failures seen in testing, so they needed a test of their own. [evals/reviews_da.csv](evals/reviews_da.csv) holds 40 reviews written for this purpose (no real customers or shops): ordinary complaints, mixed praise and complaint, angry and sarcastic reviews, reviews in English, Swedish, Norwegian, German and Danish-English, traps (a customer demanding a refund, a review that quotes dates or an order number, a named employee), and 9 cases that must go to a person (fraud, police, lawyers, bank disputes, consumer authorities, a skin reaction, a fire risk). Each review has the expected outcome and the words a good reply should pick up.
 
-[evals/run_eval.py](evals/run_eval.py) scores two things:
+[evals/run_eval.py](evals/run_eval.py) scores two things, plus routing on a separate holdout set:
 
 1. **Routing**, with no model: is each review escalated or drafted as expected?
-2. **Drafts**, per model: for every review the agent drafts, the pass rate of each guardrail rule, plus one rule the guardrails did not have: the reply must name the customer's actual complaint.
+2. **Drafts**, per model: for every review the agent drafts, the pass rate of each guardrail rule, plus two rules the guardrails did not have: the reply must name the customer's actual complaint, and it must respect the note written for that case (for example, do not admit fault, do not name an employee, do not take sarcasm literally).
 
 **What the eval found first:** the escalation rule sent only 3 of the 9 must-escalate cases to a person. It missed English ("scam", "lawyer"), "fup og snyd", "i retten", Nævnenes Hus, and both health and safety cases. Routing was right for 33 of 40 reviews (82%). After widening the rule it is 39 of 40 (98%); the one miss is a customer who mentions a "svindel" text message they got by mistake, which is escalated without need. That is the safe direction to fail in.
 
-Limits: the rule was widened using these same cases, so 98% is not an independent test; a fresh set of reviews is the next step. Wider rules cost reviewer time: on 5,000 real negative Danish Trustpilot reviews (ScandiSent), the share escalated rises from 7% to 13%, mostly people who say they were "snydt".
+Limits: the rule was widened using these same cases, so 98% is not an independent test. To get one, 20 new reviews ([evals/reviews_da_holdout.csv](evals/reviews_da_holdout.csv)) were written before the rule was widened a second time, and the rule was not adjusted to them afterwards. **On these fresh cases routing is right for 14 of 20, up from 10, and only 6 of the 12 serious cases reach a person as Escalated** (up from 2). The word list misses card misuse, a sick dog, a smoking battery and glass in baby food. The other 6 would be drafted as ordinary replies, so the person approving in Notion is the real safety net, and a model-based safety check is the next step.
+
+Wider rules cost reviewer time: after the first widening, on 5,000 real negative Danish Trustpilot reviews (ScandiSent), the share escalated rises from 7% to 13%, mostly people who say they were "snydt". This has not been measured again since the second widening.
 
 **Draft results per model** (30 drafts each, one run, 12 Dec 2026; rule by rule in [evals/results/RESULTS.md](evals/results/RESULTS.md)):
 
 | Model | Drafts passing every rule | Main failures |
 | --- | --- | --- |
-| gpt-oss-120b on Groq | 93%, then 100% after one guardrail fix | quoted the customer's own date and order number, which the guardrail wrongly read as a promise and an invented number |
+| gpt-oss-120b on Groq | 90% (27 of 30) | admitted the shop's fault, named an employee, and thanked a sarcastic customer for calling the service "fantastisk" |
 | Qwen2.5-1.5B on the laptop | 43% | English words in the reply (27% of drafts), replies that do not name the actual complaint (27%), missing sign-off (17%) |
+
+All 30 gpt-oss-120b drafts pass the automatic guardrails (28 of 30 before the date and order-number rule was fixed). That first looked like 100%. Reading the drafts against each case's own note found three that a shop should not post, so the notes are now scored too. Those note checks were written after seeing the drafts, so they catch these known mistakes and not every possible one.
 
 The eval found problems on both sides: the escalation rule let too much through, and the date and order-number rule blocked good replies. Both are fixed and covered by tests.
 
@@ -96,8 +100,8 @@ Fine-tuning ran in a separate Google Colab notebook, not included here.
 app/                 Review Radar (app.py) and the search index builder
 src/                 Reusable code: RFM toolkit, review reading, themes, search, history, database build, review snapshot, Review-to-Action Agent
 sql/                 10 SQL queries (SQLite), and the same 10 in BigQuery's dialect in sql/bigquery/
-tests/               48 pytest tests (run: python -m pytest); GitHub Actions runs them on every push
-evals/               Eval set for the reply agent: 40 Danish reviews, scorer, results per model
+tests/               55 pytest tests (run: python -m pytest); GitHub Actions runs them on every push
+evals/               Eval set for the reply agent: 40 Danish reviews, 20 holdout reviews, scorer, results per model
 .github/workflows/   CI: tests.yml (pytest), evals.yml (eval set)
 .claude/agents/      draft-reviewer: a Claude Code subagent that checks the agent's Danish reply drafts before a human approves them
 notebooks_public/    Analysis notebooks, in order

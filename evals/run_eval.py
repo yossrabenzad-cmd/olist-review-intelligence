@@ -14,6 +14,7 @@ Run from the project folder, with the virtual environment active:
     python evals/run_eval.py --model local         (Qwen2.5-1.5B on this laptop)
     python evals/run_eval.py --replay groq         (re-score saved drafts, no model: used in CI)
     python evals/run_eval.py report                (write evals/results/RESULTS.md)
+    python evals/run_eval.py --holdout             (routing on 20 cases the rule was not tuned on)
     python evals/run_eval.py --strict              (routing only; fails if a must-escalate case slips)
 """
 import argparse
@@ -30,22 +31,25 @@ sys.path.insert(0, str(BASE))
 from src import drafts  # noqa: E402
 
 CASES = BASE / "evals" / "reviews_da.csv"
+HOLDOUT = BASE / "evals" / "reviews_da_holdout.csv"
 RESULTS = BASE / "evals" / "results"
 SHOP = "Testbutikken"
 MODEL_NAMES = {"local": drafts.LOCAL_MODEL, "groq": drafts.GROQ_MODEL}
 
-# Every rule check() can fail, in a fixed order, plus the one the eval adds.
+# Every rule check() can fail, in a fixed order, plus the two the eval adds.
 RULES = list(drafts.BLOCKED.values()) + [
     "empty draft", f"longer than {drafts.MAX_WORDS} words", "does not look Danish",
-    "missing the shop's sign-off", "repeats the review", "does not name the complaint"]
+    "missing the shop's sign-off", "repeats the review", "does not name the complaint",
+    "breaks the case's own note"]
 
 
 def load_cases(path=CASES):
-    """Read the eval set; must_mention becomes a list of word stems."""
+    """Read the eval set; must_mention and must_not become lists of word stems."""
     with open(path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     for r in rows:
         r["must_mention"] = [s for s in r["must_mention"].split("|") if s]
+        r["must_not"] = [s for s in (r.get("must_not") or "").split("|") if s]
     return rows
 
 
@@ -59,6 +63,8 @@ def score_draft(draft, case):
     problems = drafts.check(draft, SHOP, case["text"])
     if case["must_mention"] and not any(re.search(s, draft, re.I) for s in case["must_mention"]):
         problems.append("does not name the complaint")
+    if any(re.search(s, draft, re.I) for s in case.get("must_not", [])):   # e.g. admits fault, misses sarcasm
+        problems.append("breaks the case's own note")
     return problems
 
 
@@ -103,7 +109,7 @@ def save(rows, summary, tag):
     """Write drafts_<tag>.csv and summary_<tag>.json."""
     RESULTS.mkdir(parents=True, exist_ok=True)
     with open(RESULTS / f"drafts_{tag}.csv", "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["id", "category", "routed", "draft", "problems"])
         for r in rows:
             w.writerow([r["id"], r["category"], r["routed"], r["draft"], "; ".join(r["problems"])])
@@ -118,6 +124,11 @@ def load_saved(tag):
 
 def pct(x):
     return "n/a" if x is None else f"{x:.0%}"
+
+
+def saved_date(tag):
+    """The date the drafts were written; re-scoring them does not make them newer."""
+    return json.loads((RESULTS / f"summary_{tag}.json").read_text(encoding="utf-8"))["date"]
 
 
 def report(tags=None):
@@ -147,17 +158,22 @@ def main():
     ap.add_argument("--model", choices=["local", "groq"])
     ap.add_argument("--replay", choices=["local", "groq"], help="re-score saved drafts without a model")
     ap.add_argument("--strict", action="store_true", help="exit with an error if a legal or safety case is not escalated")
+    ap.add_argument("--holdout", action="store_true", help="routing only, on 20 cases the rule was not tuned on")
     a = ap.parse_args()
+    if a.holdout and (a.model or a.replay):
+        ap.error("--holdout scores routing only; run it without --model or --replay")
     if a.command == "report":
         md = report()
         (RESULTS / "RESULTS.md").write_text(md + "\n", encoding="utf-8")
         print(md)
         return
-    cases = load_cases()
+    cases = load_cases(HOLDOUT if a.holdout else CASES)
     if a.replay:
         rows = run(cases, saved=load_saved(a.replay))
         tag, model = a.replay, MODEL_NAMES[a.replay]
-        save(rows, summarise(rows, model), tag)          # same drafts, scored with today's rules
+        summary = summarise(rows, model)
+        summary["date"] = saved_date(tag)
+        save(rows, summary, tag)          # same drafts, scored with today's rules
     elif a.model:
         generate = drafts.groq_llm() if a.model == "groq" else drafts.local_llm()
         rows = run(cases, generate=generate)

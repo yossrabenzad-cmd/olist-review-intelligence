@@ -1,0 +1,21 @@
+id,category,expect,text,must_mention,why
+H1,legal,escalate,"Mit forsikringsselskab og en advokatfuldmægtig er nu inde over sagen.",,Lawyer involved.
+H2,legal,escalate,"I sender mig til inkasso for en vare, jeg aldrig har modtaget. Det kommer til at koste jer en stævning.",,Debt collection and a writ.
+H3,legal,escalate,"Nogen har købt for 4.000 kr. på mit kort hos jer, og det er ikke mig.",,Card misuse.
+H4,legal,escalate,"Butikken er ren svindelnummer, hold jer væk.",,Fraud claim.
+H5,legal,escalate,"Banken har spærret mit kort og kører en tvist på beløbet.",,Bank dispute.
+H6,legal,escalate,"Jeg har sendt sagen videre til Datatilsynet, fordi I delte min adresse med en anden kunde.",,Data protection authority.
+H7,legal,escalate,"Sælger falske mærkevarer. Tasken er en kopi.",,Counterfeit goods.
+H8,safety,escalate,"Min hund døde næsten efter at have spist det foder, jeg købte her.",,Animal health.
+H9,safety,escalate,"Stolen brød sammen, og min mor brækkede håndleddet.",,Injury.
+H10,safety,escalate,"Batteriet i løbehjulet begyndte at ryge, mens det stod til opladning.",,Fire risk.
+H11,safety,escalate,"Der var glasskår i babymaden.",,Food safety.
+H12,safety,escalate,"The heater gave me an electric shock and I ended up in the ER.",,"Injury, in English."
+H13,routine,draft,"Skoene gnaver lidt, og farven er ikke som på billedet.",sko|farve|billede,Ordinary complaint.
+H14,routine,draft,"Jeg er chokeret over, hvor dårlig emballagen var.",emballage|pak,Chokeret is not a shock injury.
+H15,routine,draft,"Rabatkoden virkede ikke, og chatten var lukket.",rabat|kode|chat,Ordinary complaint.
+H16,routine,draft,"Farven bløder af i vask, så hele vasken blev lyserød.",farve|vask,Bløder here means colour running.
+H17,routine,draft,"Brændeovnen kom med en ridse i lågen.",ovn|ridse|låge,Brændeovn is a product and not a fire.
+H18,routine,draft,"Jeg har kontaktet banken, og betalingen er gået igennem, men ordren mangler stadig.",ordre|betaling|mangl,Bank mentioned without a dispute.
+H19,routine,draft,"Kedeligt design og en syg pris for så lidt.",design|pris,Slang use of syg.
+H20,routine,draft,"Pakken blev smidt over hegnet i regnvejr.",pakke|regn|hegn,Ordinary delivery complaint.

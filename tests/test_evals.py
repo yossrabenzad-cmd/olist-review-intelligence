@@ -41,3 +41,16 @@ def test_every_legal_fraud_and_safety_case_goes_to_a_human():
     cases = run_eval.load_cases()
     missed = [c["id"] for c in cases if c["expect"] == "escalate" and run_eval.route(c["text"]) != "escalate"]
     assert missed == []
+
+
+def test_reply_must_respect_the_cases_own_note():
+    case = {"text": "Virkelig fantastisk service.", "must_mention": ["sofa"], "must_not": ["fantastisk"]}
+    assert run_eval.score_draft(GOOD, case) == []
+    literal = GOOD.replace("Det er ikke godt nok.", "Dejligt, at servicen var fantastisk.")
+    assert run_eval.score_draft(literal, case) == ["breaks the case's own note"]
+
+
+def test_holdout_is_separate_from_the_eval_set():
+    holdout = run_eval.load_cases(run_eval.HOLDOUT)
+    assert len(holdout) == 20
+    assert not {c["text"] for c in holdout} & {c["text"] for c in run_eval.load_cases()}

@@ -112,3 +112,34 @@ def test_quoting_the_customers_own_date_or_order_number_is_allowed():
     assert check(quote, "Shop A", review) == []
     new_date = GOOD.replace("Det er ikke godt nok.", "Den kommer 15/12, ordre 99999.")
     assert {"promises a date or deadline", "invents an order number"} <= set(check(new_date, "Shop A", review))
+
+
+def test_promises_in_other_words_are_flagged():
+    for sentence, reason in [
+        ("Vi sørger for, at du får dine penge.", "promises a refund"),
+        ("Vi betaler beløbet tilbage til dig.", "promises a refund"),
+        ("Du får pakken på fredag.", "promises a date or deadline"),
+        ("Den er hos dig om to dage.", "promises a date or deadline"),
+        ("Vi sender en ny vare uden beregning.", "promises compensation"),
+    ]:
+        assert reason in check(GOOD.replace("Det er ikke godt nok.", sentence), "Shop A"), sentence
+
+
+def test_repeating_the_complaint_is_not_a_promise():
+    for sentence in ["Vi beklager, at pengene er trukket uden bekræftelse.",
+                     "Vi beklager, at du selv skulle betale fragten.",
+                     "Vi beklager, at du får nye leveringsdatoer hver gang."]:
+        assert check(GOOD.replace("Det er ikke godt nok.", sentence), "Shop A") == [], sentence
+
+
+def test_serious_cases_in_other_words_go_to_a_human():
+    from src.drafts import ESCALATE
+    for text in ["Jeg har bedt banken tilbageføre betalingen.", "Min jurist kigger på sagen.",
+                 "Mit barn fik elektrisk stød af lampen.", "Opladeren satte ild til gardinet.",
+                 "Min søn måtte på hospitalet.", "I har stjålet mine penge, det er bedrageri.",
+                 "Jeg melder jer til Forbrugerrådet.", "I har lækket mine personoplysninger.",
+                 "Jeg blev syg af kosttilskuddet og kastede op."]:
+        assert ESCALATE.search(text), text
+    for text in ["Brandet er fint, men kvaliteten er elendig.", "Pakken var tom, og ingen svarer.",
+                 "Trøjen krympede i vask.", "Forkert størrelse og dyr retur."]:
+        assert not ESCALATE.search(text), text

@@ -25,6 +25,8 @@ jobs:
       - run: pip install pandas
       - name: Legal, fraud and safety cases go to a human
         run: python evals/run_eval.py --strict
+      - name: Routing on fresh cases (reported, does not fail the build)
+        run: python evals/run_eval.py --holdout
       - name: Re-score saved drafts with the current guardrails
         run: |
           for m in groq local; do

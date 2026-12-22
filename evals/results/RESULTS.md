@@ -15,7 +15,8 @@
 | missing the shop's sign-off | 100% | 83% |
 | repeats the review | 100% | 100% |
 | does not name the complaint | 100% | 73% |
-| **Draft passes every rule** | **100%** | **43%** |
+| breaks the case's own note | 90% | 93% |
+| **Draft passes every rule** | **90%** | **43%** |
 
 Drafts scored per model: 30. Run dates: openai/gpt-oss-120b 2026-12-12, Qwen/Qwen2.5-1.5B-Instruct 2026-12-12.
 Escalations missed (case ids): none. False escalations: 25.
