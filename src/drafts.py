@@ -53,9 +53,13 @@ Svar kun med selve svaret."""
 
 # Guardrails: what a draft must not contain, with the reason shown to the reviewer.
 BLOCKED = {
-    r"refunder|refusion|pengene tilbage|tilbagebetal": "promises a refund",
-    r"rabat|kompensation|gratis|voucher|gavekort": "promises compensation",
-    r"\b\d{1,2}[./]\d{1,2}\b|i morgen|inden for \d+": "promises a date or deadline",
+    r"refunder|refusion|pengene tilbage|tilbagebetal|tilbagefør|krediter"
+    r"|\b(få|får|sender|giver|overfører)\b[^.]{0,20}\bpenge(ne)?\b|\bbetaler\b[^.]{0,30}\btilbage\b"
+    r"|\bbeløbet (tilbage|retur)\b": "promises a refund",
+    r"rabat|kompensation|kompenser|erstatning|gratis|voucher|gavekort|uden beregning|på vores regning"
+    r"|\bsender\b[^.]{0,20}\b(ny|nyt|nye)\b": "promises compensation",
+    r"\b\d{1,2}[./]\d{1,2}\b|i morgen|i overmorgen|inden for \d+|\bom (\d+|to|tre|få) (dage|uger)\b|\b(i )?næste uge\b"
+    r"|\b(på|inden|senest) (mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)\b": "promises a date or deadline",
     r"ordre(nummer|nr)?\.?\s*#?\d{3,}": "invents an order number",
     r"\[[^\]]*\]": "contains a [placeholder]",
     r"\banmodning": "calls the complaint a request",
@@ -65,11 +69,17 @@ BLOCKED = {
 # Cases a human must handle: fraud, police, lawyers, bank disputes, consumer complaints, threats,
 # and health or safety. The second half was added after the eval set (evals/) showed 6 of 9 such
 # cases slipping through: English words, "fup og snyd", "i retten", consumer bodies, rashes, fire.
+# The last block was added after ten more wordings were tried and nine slipped through.
+# Word lists never cover everything: see the holdout score in the README.
 ESCALATE = re.compile(
     r"svind|svindl|politi|advokat|indsigelse|forbrugerklage|retssag|sagsøg|anmeld(e|er|t) (jer|dem|firmaet)"
     r"|\bfup\b|\bsnyd|\bi retten\b|nævnenes hus|ombudsmand|ankenævn"
     r"|\bscam|\bfraud|\blawyer|\bpolice\b|chargeback"
-    r"|udslæt|allergi|forgiftning|giftig|skadestue|\bbrand\b|brandfare|brændt|eksplo|smeltede", re.I)
+    r"|udslæt|allergi|forgiftning|giftig|skadestue|\bbrand\b|brandfare|brændt|eksplo|smeltede"
+    r"|bedrag|stjålet|tyveri|\bjurist|juridisk|stævn|inkasso|forbrugerråd|datatilsyn|gdpr|personoplysning"
+    r"|tilbagefør\w* (af )?(betaling|beløb|penge)|\bstolen\b|\billegal|\bsue\b"
+    r"|elektrisk stød|\bild(en)?\b|hospital|sygehus|\blæge|\bkvalt|\bkvæl"
+    r"|kastede op|opkast|\bblev (\w+ )?syg\b|madforgift|kom til skade|electric shock|\binjur", re.I)
 
 DANISH_HINT = re.compile(r"\b(og|ikke|vi|det|til|på|med|for|din|dig)\b", re.I)
 

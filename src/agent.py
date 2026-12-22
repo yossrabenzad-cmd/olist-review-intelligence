@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS reviews (
 CREATE TABLE IF NOT EXISTS queue (
     review_id   TEXT PRIMARY KEY REFERENCES reviews(review_id),
     themes      TEXT NOT NULL,             -- comma-separated complaint themes
-    status      TEXT NOT NULL DEFAULT 'new',   -- new, drafted, approved, rejected
+    status      TEXT NOT NULL DEFAULT 'new',   -- new, drafted, flagged, escalated, approved, rejected
     draft       TEXT,
     updated_at  TEXT NOT NULL
 );

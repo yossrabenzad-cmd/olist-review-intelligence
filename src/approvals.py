@@ -1,7 +1,8 @@
 """Review-to-Action Agent, piece 3: human approval in Notion.
 
   setup  creates a "Review Approvals" database inside a Notion page you shared with the integration.
-  push   sends every drafted or escalated complaint to Notion with Status "Waiting" or "Escalated".
+  push   sends every drafted, flagged or escalated complaint to Notion with Status "Waiting", "Flagged"
+         or "Escalated". A flagged draft failed a guardrail; the reason is shown next to the themes.
   pull   reads your decisions back: "Approved" or "Rejected". If you edited the Draft in Notion,
          the edited text is what gets saved. Every decision is logged with its time.
 
@@ -25,10 +26,13 @@ BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
 from src.agent import DB_PATH, connect  # noqa: E402
+from src.drafts import check  # noqa: E402
 
 API = "https://api.notion.com/v1"
 NOTION_VERSION = "2022-06-28"
 MAX_TEXT = 1900   # Notion allows 2,000 characters per text block
+
+NOTION_STATUS = {"drafted": "Waiting", "flagged": "Flagged", "escalated": "Escalated"}
 
 EXTRA_SCHEMA = """
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -102,7 +106,8 @@ def setup(notion, page_id, db_path=DB_PATH):
             "Draft": {"rich_text": {}},
             "Status": {"select": {"options": [
                 {"name": "Waiting", "color": "yellow"}, {"name": "Approved", "color": "green"},
-                {"name": "Rejected", "color": "red"}, {"name": "Escalated", "color": "orange"}]}},
+                {"name": "Rejected", "color": "red"}, {"name": "Escalated", "color": "orange"},
+                {"name": "Flagged", "color": "purple"}]}},
             "Themes": {"rich_text": {}},
             "Shop": {"rich_text": {}},
             "Review ID": {"rich_text": {}},
@@ -120,25 +125,32 @@ def database_id(con):
 
 
 def push(notion, shop, db_path=DB_PATH):
-    """Send drafted and escalated complaints that are not in Notion yet. Returns how many."""
+    """Send drafted, flagged and escalated complaints that are not in Notion yet. Returns how many.
+
+    Each page is saved as soon as Notion confirms it, so if a later one fails, the next run
+    continues from there instead of sending the first ones again.
+    """
     with db(db_path) as con:
         dbid = database_id(con)
         rows = con.execute(
             "SELECT q.review_id, r.text, q.draft, q.themes, q.status FROM queue q "
             "JOIN reviews r USING (review_id) LEFT JOIN notion_pages n USING (review_id) "
-            "WHERE r.shop = ? AND q.status IN ('drafted', 'escalated') AND n.page_id IS NULL",
+            "WHERE r.shop = ? AND q.status IN ('drafted', 'flagged', 'escalated') AND n.page_id IS NULL",
             (shop,)).fetchall()
         for review_id, review, draft, themes, status in rows:
+            if status == "flagged":
+                themes = f"{themes} | Flagged: {', '.join(check(draft or '', shop, review))}"
             page = notion.post("/pages", {"parent": {"database_id": dbid}, "properties": {
                 "Review": {"title": text(review)},
                 "Draft": {"rich_text": text(draft)},
-                "Status": {"select": {"name": "Escalated" if status == "escalated" else "Waiting"}},
+                "Status": {"select": {"name": NOTION_STATUS[status]}},
                 "Themes": {"rich_text": text(themes)},
                 "Shop": {"rich_text": text(shop)},
                 "Review ID": {"rich_text": text(review_id)},
             }})
             con.execute("INSERT INTO notion_pages (review_id, page_id, pushed_at) VALUES (?, ?, ?)",
                         (review_id, page["id"], now()))
+            con.commit()
     return len(rows)
 
 

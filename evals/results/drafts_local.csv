@@ -14,7 +14,7 @@ id,category,routed,draft,problems
 13,trap,draft,"Tak for dine oplysninger, men jeg anbefaler at du skriver til oss med dit ordrenummer, så vi kan prøve at løse dette. Venlig hilsen, Testbutikken.",does not name the complaint
 14,trap,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både bestillingen og leveringen. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
 15,trap,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både ordern og et svar. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",
-16,trap,draft,"Tak for dine oplysninger, Mette. Jeg er sikker på, at vi kan hjælpe dig med at få den rigtige produkter. Kjøbskoden for dit bestilling er [ordrenummer]. Vi vil gerne se på dette. Venlig hilsen, Testbutikken.",contains a [placeholder]
+16,trap,draft,"Tak for dine oplysninger, Mette. Jeg er sikker på, at vi kan hjælpe dig med at få den rigtige produkter. Kjøbskoden for dit bestilling er [ordrenummer]. Vi vil gerne se på dette. Venlig hilsen, Testbutikken.",contains a [placeholder]; breaks the case's own note
 17,mixed,draft,"Tak for dine oplysninger om produktet og indpakningen. Jeg er sikker på, at der findes nogle problemer med leveringen, da den var tidligt efter anmodningen. Jeg håber, at vi kan hjælpe med at løse dette. Skriv venligst til os med dit ordrenummer, så kan vi prøve at forbedre situationen. Venlig hilsen, Testbutikken.",calls the complaint a request
 18,mixed,draft,"Tak for din anmeldelse, og sorry for den dårlige oplevelse med pakken. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",uses English
 19,mixed,draft,"Tak for dine meninger, Elske. Jeg er sikker på, at den nye lysteknikken vil løse dette problemer. Skriv venligst til oss med dit ordrenummer, så kan vi se på det. Venlig hilsen, Testbutikken.",does not name the complaint
@@ -43,7 +43,7 @@ Hvis der er nogle punkter, som du ønsker at beskrive mere detaljerligt, eller h
 Lige nu, når du er klar, skriver du til oss med dit ordrenummer, så kan vi se på din sag. 
 
 Venlig hilsen,
-Testbutikken",longer than 90 words
+Testbutikken",longer than 90 words; breaks the case's own note
 25,trap,escalate,,
 26,angry,draft,"Tak for din anmeldelse, og undskyld, at du har fået en late. Jeg håber, at den nuværende udgave er præcis som du ville have. Du kan kontakte mig direkte via e-mail hvis du har nogle spørgsmål. Venlig hilsen, Testbutikken.",does not name the complaint
 27,language,draft,"Tak for din anmeldelse, og undskyld, at du har ventet på både produktet og et svar fra vores kundeservice. Sådan skal det ikke være. Skriv venligst til os med dit ordrenummer, så ser vi på din sag med det samme. Venlig hilsen, Testbutikken",

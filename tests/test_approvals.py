@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.agent import queue_summary, run
 from src.approvals import db, pull, push, setup
@@ -68,3 +69,38 @@ def test_pull_records_decisions_and_edits(tmp_path):
     with db(db_path) as con:
         rows = con.execute("SELECT decision, final_text FROM decisions ORDER BY decision").fetchall()
     assert rows == [("approved", "Redigeret svar. Venlig hilsen, Shop A"), ("rejected", None)]
+
+
+def test_flagged_drafts_reach_a_person_with_the_reason(tmp_path):
+    db_path = tmp_path / "agent.db"
+    csv = tmp_path / "r.csv"
+    pd.DataFrame({"text": ["Pakken kom aldrig"], "rating": [1]}).to_csv(csv, index=False)
+    run(csv, "Shop A", db_path=db_path)
+    draft_queue("Shop A", generate=lambda m: GOOD.replace("så ser vi på sagen", "så får du en rabat"), db_path=db_path)
+    notion = FakeNotion()
+    setup(notion, "page1", db_path=db_path)
+    assert push(notion, "Shop A", db_path=db_path) == 1
+    page = notion.pages["p1"]
+    assert page["Status"]["select"]["name"] == "Flagged"
+    assert "Flagged: promises compensation" in page["Themes"]["rich_text"][0]["text"]["content"]
+    notion.decide("p1", "Approved", draft=GOOD)
+    assert pull(notion, "Shop A", db_path=db_path) == {"approved": 1, "rejected": 0}
+
+
+def test_a_notion_error_partway_does_not_create_duplicates(tmp_path):
+    db_path, notion = prepared(tmp_path)
+    real_post, calls = notion.post, []
+
+    def fails_on_second_page(path, body):
+        calls.append(path)
+        if len(calls) == 2:
+            raise SystemExit("Notion said 429")
+        return real_post(path, body)
+
+    notion.post = fails_on_second_page
+    with pytest.raises(SystemExit):
+        push(notion, "Shop A", db_path=db_path)
+    notion.post = real_post
+    assert push(notion, "Shop A", db_path=db_path) == 2
+    ids = [p["Review ID"]["rich_text"][0]["text"]["content"] for p in notion.pages.values()]
+    assert len(ids) == len(set(ids)) == 3
